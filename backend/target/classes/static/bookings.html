@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookings – Railway Reservation</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-bar">
+        <div class="header-left">
+          <a href="index.html">
+            <img
+              src="https://www.svgrepo.com/show/1315/train.svg"
+              alt="Railway Logo"
+              class="logo"
+            />
+          </a>
+          <div class="brand-wrap">
+            <h1>Book Your Tickets</h1>
+            <p id="welcomeUser" class="welcome-line"></p>
+          </div>
+        </div>
+        <div class="header-right">
+          <nav>
+            <ul>
+              <li><a href="trains.html">Trains</a></li>
+              <li><a href="passengers.html">Passengers</a></li>
+              <li><a href="bookings.html">Bookings</a></li>
+              <li><a href="manage.html">Manage</a></li>
+              <li><a id="nav-login" href="auth.html">Login</a></li>
+              <li><a id="nav-logout" href="#" onclick="logout()">Logout</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="bookings">
+        <h2>Bookings</h2>
+        <button onclick="fetchBookings()">🔄 Refresh Bookings</button>
+        <table id="booking-list">
+          <thead>
+            <tr>
+              <th>ID</th><th>Passenger</th><th>Train</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div id="booking-form-container">
+          <h3>Book Ticket</h3>
+          <form id="booking-form">
+            <select id="passengerSelect" required></select>
+            <select id="trainSelect" required></select>
+            <button type="submit">🎟️ Book</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2025 Railway Reservation System | Built for Demo</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

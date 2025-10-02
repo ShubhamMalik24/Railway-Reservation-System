@@ -11,7 +11,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.5</version> <!-- ✅ corrected (3.5.5 does not exist yet) -->
+    <version>3.3.4</version>
     <relativePath/>
   </parent>
 
@@ -46,6 +46,12 @@
       <version>2.1.0</version>
     </dependency>
 
+    <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+
     <!-- DevTools -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -61,6 +67,32 @@
       <version>1.18.32</version>
       <scope>provided</scope>
     </dependency>
+
+    <!-- Testing Dependencies -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>mysql</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -68,6 +100,10 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <version>3.3.4</version>
+        <configuration>
+          <mainClass>com.example.railway.RailwayApplication</mainClass>
+        </configuration>
       </plugin>
     </plugins>
   </build>

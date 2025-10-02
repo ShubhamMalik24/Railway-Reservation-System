@@ -1,0 +1,9 @@
+@echo off
+echo Starting Railway Application...
+echo.
+echo Checking Java version...
+java -version
+echo.
+echo Starting Spring Boot application...
+mvn clean spring-boot:run
+pause

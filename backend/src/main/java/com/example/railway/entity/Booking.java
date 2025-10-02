@@ -17,6 +17,10 @@ public class Booking {
     @JoinColumn(name = "passenger_id", nullable = false)
     private Passenger passenger;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user; // The user who made this booking
+
     @Enumerated(EnumType.STRING)
     private Status status; // BOOKED, CANCELLED, WAITING
 
@@ -31,9 +35,10 @@ public class Booking {
         this.bookingDate = LocalDateTime.now();
     }
 
-    public Booking(Train train, Passenger passenger, Status status) {
+    public Booking(Train train, Passenger passenger, User user, Status status) {
         this.train = train;
         this.passenger = passenger;
+        this.user = user;
         this.status = status;
         this.bookingDate = LocalDateTime.now();
     }
@@ -46,6 +51,9 @@ public class Booking {
 
     public Passenger getPassenger() { return passenger; }
     public void setPassenger(Passenger passenger) { this.passenger = passenger; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }

@@ -2,45 +2,87 @@ package com.example.railway.service;
 
 import com.example.railway.entity.User;
 import com.example.railway.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;//
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-import java.util.regex.Pattern;
 
 @Service
 public class UserService {
-    @Autowired
-    private UserRepository userRepository;
 
-    public User registerUser(User user) throws Exception {
-        if (!isValidEmail(user.getEmail())) {
-            throw new Exception("Invalid email format");
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    
+    public User registerUser(User user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required");
         }
-        if (!isValidPassword(user.getPassword())) {
-            throw new Exception("Password must have uppercase, lowercase, number, and symbol.");
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Password is required");
         }
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new IllegalArgumentException("User already exists with this email");
+        }
+
+        // hash password
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        // default role
+        if (user.getRole() == null || !user.getRole().startsWith("ROLE_")) {
+            user.setRole("ROLE_USER");
+        }
+
         return userRepository.save(user);
     }
 
-    public User loginUser(String email, String password) throws Exception {
-        Optional<User> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isPresent() && userOpt.get().getPassword().equals(password)) {
-            return userOpt.get();
-        } else {
-            throw new Exception("Invalid email or password");
+    // Login user (compare using encoder)
+    public User loginUser(String email, String rawPassword) {
+        User u = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(rawPassword, u.getPassword())) {
+            throw new IllegalArgumentException("Invalid credentials");
         }
+        return u;
     }
 
-    private boolean isValidEmail(String email) {
-        return Pattern.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$", email);
+    public User getUserById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id " + id));
     }
 
-    private boolean isValidPassword(String password) {
-        return password.length() >= 8 &&
-                password.matches(".*[A-Z].*") &&
-                password.matches(".*[a-z].*") &&
-                password.matches(".*\\d.*") &&
-                password.matches(".*[!@#$%^&()+\\-=\\[\\]{};':\"\\\\|,.<>/?].*");
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found with email " + email));
+    }
+
+    public User updateUser(Long id, User userDetails) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id " + id));
+
+        if (userDetails.getName() != null && !userDetails.getName().isBlank()) {
+            user.setName(userDetails.getName());
+        }
+        if (userDetails.getEmail() != null && !userDetails.getEmail().isBlank()) {
+            user.setEmail(userDetails.getEmail());
+        }
+        if (userDetails.getPassword() != null && !userDetails.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(userDetails.getPassword())); // hash on update
+        }
+
+        return userRepository.save(user);
+    }
+
+    public void deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new RuntimeException("User not found with id " + id);
+        }
+        userRepository.deleteById(id);
     }
 }

@@ -2,13 +2,15 @@ package com.example.railway.controller;
 
 import com.example.railway.entity.Passenger;
 import com.example.railway.service.PassengerService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/passengers")
-@CrossOrigin(origins = "http://localhost:5500") // allow frontend
+@CrossOrigin(origins = "*") // allow frontend
 public class PassengerController {
 
     private final PassengerService passengerService;
@@ -22,9 +24,27 @@ public class PassengerController {
         return passengerService.list();
     }
 
-    @PostMapping
-    public Passenger add(@RequestBody Passenger p) {
-        return passengerService.add(p);
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @Transactional
+    public ResponseEntity<?> add(@RequestBody Passenger p) {
+        try {
+            // Validate input
+            if (p.getName() == null || p.getName().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Passenger name is required");
+            }
+            if (p.getAge() <= 0) {
+                return ResponseEntity.badRequest().body("Age must be positive");
+            }
+            if (p.getGender() == null || p.getGender().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Gender is required");
+            }
+            
+            Passenger savedPassenger = passengerService.add(p);
+            return ResponseEntity.ok(savedPassenger);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to add passenger: " + e.getMessage());
+        }
     }
 
     @GetMapping("/{id}")
@@ -33,6 +53,7 @@ public class PassengerController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public void delete(@PathVariable Long id) {
         passengerService.delete(id);
     }

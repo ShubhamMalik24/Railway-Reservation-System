@@ -3,6 +3,7 @@ package com.example.railway.service;
 import com.example.railway.entity.Train;
 import com.example.railway.repository.TrainRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -27,11 +28,41 @@ public class TrainService {
     }
 
     // Add new train
+    @Transactional
     public Train add(Train train) {
-        return trainRepository.save(train);
+        try {
+            // Validate required fields
+            if (train.getName() == null || train.getName().trim().isEmpty()) {
+                throw new IllegalArgumentException("Train name is required");
+            }
+            if (train.getSource() == null || train.getSource().trim().isEmpty()) {
+                throw new IllegalArgumentException("Source station is required");
+            }
+            if (train.getDestination() == null || train.getDestination().trim().isEmpty()) {
+                throw new IllegalArgumentException("Destination station is required");
+            }
+            if (train.getSeatsAvailable() < 0) {
+                throw new IllegalArgumentException("Seats available cannot be negative");
+            }
+
+            // Trim whitespace from string fields
+            train.setName(train.getName().trim());
+            train.setSource(train.getSource().trim());
+            train.setDestination(train.getDestination().trim());
+
+            // Save to database
+            Train savedTrain = trainRepository.save(train);
+            System.out.println("✅ Train added successfully: " + savedTrain.getName() + " (ID: " + savedTrain.getId() + ")");
+            return savedTrain;
+        } catch (Exception e) {
+            System.err.println("❌ Failed to add train: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     // Update train
+    @Transactional
     public Train update(Long id, Train updatedTrain) {
         return trainRepository.findById(id).map(train -> {
             train.setName(updatedTrain.getName());
@@ -43,6 +74,7 @@ public class TrainService {
     }
 
     // Delete train
+    @Transactional
     public void delete(Long id) {
         trainRepository.deleteById(id);
     }

@@ -5,12 +5,14 @@ import com.example.railway.entity.Booking;
 import com.example.railway.entity.Passenger;
 import com.example.railway.service.BookingService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:1134", "http://localhost:8080", "http://127.0.0.1:5500"})
+@CrossOrigin(origins = "*")
 @RequestMapping("/api")
 public class BookingController {
 
@@ -20,14 +22,29 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    // ===== List all bookings =====
+    
     @GetMapping("/bookings")
-    public ResponseEntity<List<Booking>> list() {
-        return ResponseEntity.ok(bookingService.list());
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<?> list() {
+        try {
+            // Service layer handles user-specific filtering
+            List<Booking> bookings = bookingService.list();
+            return ResponseEntity.ok(bookings);
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("Failed to retrieve bookings: " + ex.getMessage());
+        }
     }
 
-    // ===== NEW: Book with passengerId + trainId (matches your app.js) =====
+    @GetMapping("/users/{userId}/bookings")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or #userId == authentication.principal.id")
+    public ResponseEntity<List<Booking>> getUserBookings(@PathVariable Long userId) {
+        return ResponseEntity.ok(bookingService.getUserBookings(userId));
+    }
+
+    
     @PostMapping("/bookings")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
+    @Transactional
     public ResponseEntity<?> bookByIds(@RequestBody BookingRequest req) {
         try {
             Booking booking = bookingService.bookByIds(req.getTrainId(), req.getPassengerId());
@@ -37,8 +54,10 @@ public class BookingController {
         }
     }
 
-    // ===== Legacy: Book with a new Passenger payload =====
+    
     @PostMapping("/bookings/book/{trainId}")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
+    @Transactional
     public ResponseEntity<?> bookWithPassenger(@PathVariable Long trainId, @RequestBody Passenger passenger) {
         try {
             return ResponseEntity.ok(bookingService.bookWithNewPassenger(trainId, passenger));
@@ -47,8 +66,10 @@ public class BookingController {
         }
     }
 
-    // ===== NEW: DELETE cancel (matches your app.js) =====
+    
     @DeleteMapping("/bookings/{bookingId}")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
+    @Transactional
     public ResponseEntity<?> deleteCancel(@PathVariable Long bookingId) {
         try {
             return ResponseEntity.ok(bookingService.cancel(bookingId));
@@ -57,8 +78,10 @@ public class BookingController {
         }
     }
 
-    // ===== Legacy: POST cancel =====
+    
     @PostMapping("/bookings/cancel/{bookingId}")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
+    @Transactional
     public ResponseEntity<?> postCancel(@PathVariable Long bookingId) {
         try {
             return ResponseEntity.ok(bookingService.cancel(bookingId));
@@ -67,14 +90,16 @@ public class BookingController {
         }
     }
 
-    // ===== Waiting list helpers =====
+    
     @GetMapping("/bookings/waitinglist")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<Booking>> waitingList() {
         return ResponseEntity.ok(bookingService.waitingList());
     }
 
-    // Convenience route to match your current JS: /api/waitinglist
+    
     @GetMapping("/waitinglist")
+    @PreAuthorize("hasAuthority('ROLE_USER') or hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<Booking>> waitingListAlias() {
         return ResponseEntity.ok(bookingService.waitingList());
     }

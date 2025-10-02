@@ -1,0 +1,12 @@
+com\example\railway\controller\TrainControllerTest.class
+com\example\railway\repository\TrainRepositoryTest.class
+com\example\railway\entity\BookingTest.class
+com\example\railway\service\BookingServiceTest.class
+com\example\railway\service\PassengerServiceTest.class
+com\example\railway\RailwayApplicationTests.class
+com\example\railway\service\UserServiceTest.class
+com\example\railway\entity\UserTest.class
+com\example\railway\entity\PassengerTest.class
+com\example\railway\controller\BookingControllerTest.class
+com\example\railway\entity\TrainTest.class
+com\example\railway\service\TrainServiceTest.class

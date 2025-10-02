@@ -8,7 +8,7 @@
 <body>
   <div class="container">
 
-    <!-- Left Side (Image) -->
+    <!-- Left Side -->
     <div class="left-panel"></div>
 
     <!-- Right Side (Forms) -->
@@ -18,21 +18,33 @@
       <form id="registerForm">
         <h2>Register</h2>
         <p class="form-subtitle">Create your account to book tickets easily</p>
-        <input type="text" id="name" placeholder="Full Name" required>
-        <input type="email" id="email" placeholder="Email" required>
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="email" id="email" placeholder="Email (will be username)" required>
         <input type="password" id="password" placeholder="Password" required>
+
+        <select id="role" required>
+          <option value="ROLE_USER">User</option>
+          <option value="ROLE_ADMIN">Admin</option>
+        </select>
+
         <button type="submit">Register</button>
         <p class="switch-text">Already registered? <a href="#" onclick="showLogin()">Login</a></p>
       </form>
 
-      <!-- Login Form (hidden by default) -->
+      <!-- Login Form -->
       <form id="loginForm" style="display:none;">
         <h2>Login</h2>
         <p class="form-subtitle">Login to continue your reservations</p>
-        <input type="email" id="loginEmail" placeholder="Email" required>
-        <input type="password" id="loginPassword" placeholder="Password" required>
+
+        <!-- ⚡ MUST match what Spring Security expects (username + password) -->
+        <input type="text" name="username" placeholder="Email / Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+
         <button type="submit">Login</button>
         <p class="switch-text">New here? <a href="#" onclick="showRegister()">Register</a></p>
+
+        <!-- Error or logout messages -->
+        <div id="loginMessage" style="color:red;"></div>
       </form>
 
     </div>

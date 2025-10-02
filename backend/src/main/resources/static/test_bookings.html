@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Bookings API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test Bookings API Fix</h1>
+    <p>This will test if the admin user can now see all bookings after fixing the orphaned bookings issue.</p>
+    <button onclick="testBookingsAPI()">Test Admin Bookings API</button>
+    <div id="result">Click the button above to test the API...</div>
+
+    <script>
+        async function testBookingsAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Testing API...</p>';
+            
+            try {
+                // Admin credentials (base64 encoded admin@railway.com:admin123)
+                const adminCredentials = btoa('admin@railway.com:admin123');
+                
+                const response = await fetch('/api/bookings', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Basic ' + adminCredentials,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const bookings = await response.json();
+                    resultDiv.innerHTML = `
+                        <h2>✅ Success! Admin can see ${bookings.length} bookings:</h2>
+                        <p><strong>Issue Status:</strong> ${bookings.length > 0 ? 'FIXED - Admin can now see all bookings!' : 'No bookings found in database'}</p>
+                        <details>
+                            <summary>View booking details (click to expand)</summary>
+                            <pre>${JSON.stringify(bookings, null, 2)}</pre>
+                        </details>
+                    `;
+                } else {
+                    const errorText = await response.text();
+                    resultDiv.innerHTML = `
+                        <h2>❌ Error: ${response.status} ${response.statusText}</h2>
+                        <p>Response: ${errorText}</p>
+                        <p><strong>Issue Status:</strong> Still exists - Admin cannot access bookings</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h2>❌ Network Error: ${error.message}</h2>
+                    <p><strong>Issue Status:</strong> Cannot connect to API</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

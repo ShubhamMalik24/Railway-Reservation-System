@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trains – Railway Reservation</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-bar">
+        <div class="header-left">
+          <a href="index.html">
+            <img
+              src="https://www.svgrepo.com/show/1315/train.svg"
+              alt="Railway Logo"
+              class="logo"
+            />
+          </a>
+          <div class="brand-wrap">
+            <h1>Train Information / Train Schedule</h1>
+            <p id="welcomeUser" class="welcome-line"></p>
+          </div>
+        </div>
+        <div class="header-right">
+          <nav>
+            <ul>
+              <li><a href="trains.html">Trains</a></li>
+              <li><a href="passengers.html">Passengers</a></li>
+              <li><a href="bookings.html">Bookings</a></li>
+              <li><a href="manage.html">Manage</a></li>
+              <li><a id="nav-login" href="auth.html">Login</a></li>
+              <li><a id="nav-logout" href="#" onclick="logout()">Logout</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="trains">
+        <h2>Available Trains</h2>
+        <button onclick="fetchTrains()">🔄 Refresh Trains</button>
+        <table id="train-list">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Source</th>
+              <th>Destination</th>
+              <th>Seats</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <!-- Only admins can see this -->
+        <div id="train-form-container" style="display: none">
+          <h3>Add Train</h3>
+          <form id="train-form">
+            <input type="text" id="name" placeholder="🚆 Train Name" required />
+            <input type="text" id="source" placeholder="📍 Source" required />
+            <input
+              type="text"
+              id="destination"
+              placeholder="🏁 Destination"
+              required
+            />
+            <input type="number" id="seats" placeholder="💺 Seats" required />
+            <button type="submit">➕ Add Train</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2025 Railway Reservation System | Built for Demo</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

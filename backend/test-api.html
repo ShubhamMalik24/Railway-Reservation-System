@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        button { padding: 10px; margin: 5px; }
+        textarea { width: 100%; height: 100px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Railway API Test Tool</h1>
+    
+    <div class="section">
+        <h3>1. Test Authentication</h3>
+        <button onclick="testAuth()">Test Admin Login</button>
+        <div id="auth-result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>2. Test Get Trains</h3>
+        <button onclick="getTrains()">Get All Trains</button>
+        <div id="trains-result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>3. Test Add Train</h3>
+        <input type="text" id="train-name" placeholder="Train Name" value="Test Train">
+        <input type="text" id="train-source" placeholder="Source" value="TestCity">
+        <input type="text" id="train-dest" placeholder="Destination" value="TestDest">
+        <input type="number" id="train-seats" placeholder="Seats" value="50">
+        <button onclick="addTrain()">Add Train</button>
+        <div id="add-result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>Response Log</h3>
+        <textarea id="log" readonly></textarea>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:1134';
+        let authToken = '';
+        
+        function log(message) {
+            const logArea = document.getElementById('log');
+            logArea.value += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').value = '';
+        }
+        
+        async function testAuth() {
+            const username = 'admin@railway.com';
+            const password = 'admin123';
+            authToken = btoa(username + ':' + password);
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/me`, {
+                    headers: {
+                        'Authorization': 'Basic ' + authToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                log(`Auth test: ${response.status} - ${JSON.stringify(result)}`);
+                
+                if (response.ok && result.success) {
+                    document.getElementById('auth-result').innerHTML = 
+                        '<span class="success">✅ Authentication successful!</span>';
+                } else {
+                    document.getElementById('auth-result').innerHTML = 
+                        '<span class="error">❌ Authentication failed</span>';
+                }
+            } catch (error) {
+                log(`Auth error: ${error.message}`);
+                document.getElementById('auth-result').innerHTML = 
+                    '<span class="error">❌ Connection error</span>';
+            }
+        }
+        
+        async function getTrains() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/trains`, {
+                    headers: {
+                        'Authorization': 'Basic ' + authToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                log(`Get trains: ${response.status} - ${JSON.stringify(result)}`);
+                
+                if (response.ok) {
+                    document.getElementById('trains-result').innerHTML = 
+                        `<span class="success">✅ Found ${result.length} trains</span>`;
+                } else {
+                    document.getElementById('trains-result').innerHTML = 
+                        '<span class="error">❌ Failed to get trains</span>';
+                }
+            } catch (error) {
+                log(`Get trains error: ${error.message}`);
+                document.getElementById('trains-result').innerHTML = 
+                    '<span class="error">❌ Connection error</span>';
+            }
+        }
+        
+        async function addTrain() {
+            const trainData = {
+                name: document.getElementById('train-name').value,
+                source: document.getElementById('train-source').value,
+                destination: document.getElementById('train-dest').value,
+                seatsAvailable: parseInt(document.getElementById('train-seats').value)
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/trains`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Basic ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(trainData)
+                });
+                
+                const result = await response.json();
+                log(`Add train: ${response.status} - ${JSON.stringify(result)}`);
+                
+                if (response.ok) {
+                    document.getElementById('add-result').innerHTML = 
+                        '<span class="success">✅ Train added successfully!</span>';
+                } else {
+                    document.getElementById('add-result').innerHTML = 
+                        '<span class="error">❌ Failed to add train</span>';
+                }
+            } catch (error) {
+                log(`Add train error: ${error.message}`);
+                document.getElementById('add-result').innerHTML = 
+                    '<span class="error">❌ Connection error</span>';
+            }
+        }
+        
+        log('API Test Tool loaded. Click "Test Admin Login" first.');
+    </script>
+</body>
+</html>

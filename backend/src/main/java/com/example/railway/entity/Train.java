@@ -3,6 +3,7 @@ package com.example.railway.entity;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "train")
 public class Train {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

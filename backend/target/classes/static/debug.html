@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug API Tests</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .result { background: #f5f5f5; padding: 10px; margin: 10px 0; }
+        .error { background: #ffdddd; }
+        .success { background: #ddffdd; }
+        button { padding: 10px 20px; margin: 5px; }
+        input, select { padding: 5px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Railway API Debug Tests</h1>
+    
+    <!-- Login Section -->
+    <div class="test-section">
+        <h2>1. Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email" value="admin@railway.com">
+        <input type="password" id="loginPassword" placeholder="Password" value="admin123">
+        <button onclick="testLogin()">Login as Admin</button>
+        <button onclick="testUserLogin()">Login as User</button>
+        <div id="loginResult" class="result"></div>
+    </div>
+
+    <!-- Test Admin Train Add -->
+    <div class="test-section">
+        <h2>2. Add Train (Admin)</h2>
+        <input type="text" id="trainName" placeholder="Train Name" value="Test Express">
+        <input type="text" id="trainSource" placeholder="Source" value="Mumbai">
+        <input type="text" id="trainDest" placeholder="Destination" value="Delhi">
+        <input type="number" id="trainSeats" placeholder="Seats" value="100">
+        <button onclick="testAddTrain()">Add Train</button>
+        <div id="trainResult" class="result"></div>
+    </div>
+
+    <!-- Test Get Trains -->
+    <div class="test-section">
+        <h2>3. Get All Trains</h2>
+        <button onclick="testGetTrains()">Get Trains</button>
+        <div id="getTrainsResult" class="result"></div>
+    </div>
+
+    <!-- Test Get Bookings -->
+    <div class="test-section">
+        <h2>4. Get Bookings</h2>
+        <button onclick="testGetBookings()">Get Bookings</button>
+        <button onclick="testGetAdminBookings()">Get Admin Bookings</button>
+        <div id="bookingsResult" class="result"></div>
+    </div>
+
+    <!-- Add Passenger -->
+    <div class="test-section">
+        <h2>5. Add Passenger</h2>
+        <input type="text" id="passengerName" placeholder="Passenger Name" value="John Doe">
+        <input type="number" id="passengerAge" placeholder="Age" value="30">
+        <select id="passengerGender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+        <button onclick="testAddPassenger()">Add Passenger</button>
+        <div id="passengerResult" class="result"></div>
+    </div>
+
+    <!-- Book Ticket -->
+    <div class="test-section">
+        <h2>6. Book Ticket</h2>
+        <input type="number" id="bookingTrainId" placeholder="Train ID" value="1">
+        <input type="number" id="bookingPassengerId" placeholder="Passenger ID" value="1">
+        <button onclick="testBookTicket()">Book Ticket</button>
+        <div id="bookingResult" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:1134';
+        let authToken = '';
+
+        async function testLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/users/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.text();
+                authToken = btoa(`${email}:${password}`);
+                
+                document.getElementById('loginResult').innerHTML = 
+                    `<div class="success">Login successful! Token: ${authToken.substring(0, 20)}...</div>`;
+                    
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('user', JSON.stringify({email, role: 'ROLE_ADMIN'}));
+                localStorage.setItem('loggedIn', 'true');
+                
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = 
+                    `<div class="error">Login failed: ${error.message}</div>`;
+            }
+        }
+
+        async function testUserLogin() {
+            const response = await fetch(`${API_BASE}/api/users/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'user@railway.com', password: 'user123' })
+            });
+            
+            const result = await response.text();
+            authToken = btoa('user@railway.com:user123');
+            
+            document.getElementById('loginResult').innerHTML = 
+                `<div class="success">User login successful! Token: ${authToken.substring(0, 20)}...</div>`;
+                
+            localStorage.setItem('authToken', authToken);
+            localStorage.setItem('user', JSON.stringify({email: 'user@railway.com', role: 'ROLE_USER'}));
+            localStorage.setItem('loggedIn', 'true');
+        }
+
+        async function testAddTrain() {
+            const train = {
+                name: document.getElementById('trainName').value.trim(),
+                source: document.getElementById('trainSource').value.trim(),
+                destination: document.getElementById('trainDest').value.trim(),
+                seatsAvailable: parseInt(document.getElementById('trainSeats').value)
+            };
+            
+            if (!train.name || !train.source || !train.destination || isNaN(train.seatsAvailable)) {
+                document.getElementById('trainResult').innerHTML = 
+                    `<div class="error">Please fill in all train fields with valid data</div>`;
+                return;
+            }
+
+            try {
+                console.log('Adding train:', train);
+                const response = await fetch(`${API_BASE}/api/admin/trains`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Basic ' + authToken
+                    },
+                    body: JSON.stringify(train)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+                document.getElementById('trainResult').innerHTML = 
+                    `<div class="success">Train added successfully! ID: ${result.id}, Name: ${result.name}</div>`;
+                    
+                // Clear form and refresh trains list
+                document.getElementById('trainName').value = '';
+                document.getElementById('trainSource').value = '';
+                document.getElementById('trainDest').value = '';
+                document.getElementById('trainSeats').value = '';
+                
+                // Refresh trains list
+                setTimeout(testGetTrains, 500);
+                    
+            } catch (error) {
+                console.error('Error adding train:', error);
+                document.getElementById('trainResult').innerHTML = 
+                    `<div class="error">Failed to add train: ${error.message}</div>`;
+            }
+        }
+
+        async function testGetTrains() {
+            try {
+                const response = await fetch(`${API_BASE}/api/trains`, {
+                    headers: { 'Authorization': 'Basic ' + authToken }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const trains = await response.json();
+                document.getElementById('getTrainsResult').innerHTML = 
+                    `<div class="success">Found ${trains.length} trains: ${JSON.stringify(trains, null, 2)}</div>`;
+                    
+            } catch (error) {
+                document.getElementById('getTrainsResult').innerHTML = 
+                    `<div class="error">Failed to get trains: ${error.message}</div>`;
+            }
+        }
+
+        async function testGetBookings() {
+            try {
+                const response = await fetch(`${API_BASE}/api/bookings`, {
+                    headers: { 'Authorization': 'Basic ' + authToken }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const bookings = await response.json();
+                document.getElementById('bookingsResult').innerHTML = 
+                    `<div class="success">Found ${bookings.length} bookings: ${JSON.stringify(bookings, null, 2)}</div>`;
+                    
+            } catch (error) {
+                document.getElementById('bookingsResult').innerHTML = 
+                    `<div class="error">Failed to get bookings: ${error.message}</div>`;
+            }
+        }
+
+        async function testGetAdminBookings() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/bookings`, {
+                    headers: { 'Authorization': 'Basic ' + authToken }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const bookings = await response.json();
+                document.getElementById('bookingsResult').innerHTML = 
+                    `<div class="success">Admin found ${bookings.length} bookings: ${JSON.stringify(bookings, null, 2)}</div>`;
+                    
+            } catch (error) {
+                document.getElementById('bookingsResult').innerHTML = 
+                    `<div class="error">Failed to get admin bookings: ${error.message}</div>`;
+            }
+        }
+
+        async function testAddPassenger() {
+            const passenger = {
+                name: document.getElementById('passengerName').value,
+                age: parseInt(document.getElementById('passengerAge').value),
+                gender: document.getElementById('passengerGender').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/passengers`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Basic ' + authToken
+                    },
+                    body: JSON.stringify(passenger)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+                document.getElementById('passengerResult').innerHTML = 
+                    `<div class="success">Passenger added! ID: ${result.id}</div>`;
+                    
+            } catch (error) {
+                document.getElementById('passengerResult').innerHTML = 
+                    `<div class="error">Failed to add passenger: ${error.message}</div>`;
+            }
+        }
+
+        async function testBookTicket() {
+            const booking = {
+                trainId: parseInt(document.getElementById('bookingTrainId').value),
+                passengerId: parseInt(document.getElementById('bookingPassengerId').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/bookings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Basic ' + authToken
+                    },
+                    body: JSON.stringify(booking)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+                document.getElementById('bookingResult').innerHTML = 
+                    `<div class="success">Ticket booked! ID: ${result.id}, Status: ${result.status}</div>`;
+                    
+            } catch (error) {
+                document.getElementById('bookingResult').innerHTML = 
+                    `<div class="error">Failed to book ticket: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
